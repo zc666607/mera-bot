@@ -1,24 +1,31 @@
-import time
-import requests
+import os
+import threading
+from flask import Flask
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
 
-print("Captain Ka Bot ON Ho Gaya!")
+# --- RENDER KE LIYE WEB SERVER ---
+app = Flask(__name__)
+@app.route('/')
+def home():
+    return "Bot is Alive!"
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
+threading.Thread(target=run_web, daemon=True).start()
+# --------------------------------
 
-while True:
-    try:
-        link = "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT"
-        data = requests.get(link).json()
-        funding = float(data['lastFundingRate'])
-        print("Funding Rate:", funding)
+BOT_TOKEN = "APNA_TOKEN_YAHAN_DALO"
 
-        if funding > 0.0002:
-            print("SIGNAL: SHORT Socho!")
-        elif funding < -0.0002:
-            print("SIGNAL: LONG Socho!")
-        else:
-            print("SIGNAL: NO TRADE!")
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Bot Chal Raha Hai Captain! 🔥")
 
-    except Exception as e:
-        print("Error:", e)
+async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Mil Gaya Captain! " + update.message.text)
 
-    print("1 Ghanta So Raha Hu...")
-    time.sleep(3600)
+if __name__ == "__main__":
+    app_bot = ApplicationBuilder().token(BOT_TOKEN).build()
+    app_bot.add_handler(CommandHandler("start", start))
+    app_bot.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
+    print("Bot Started...")
+    app_bot.run_polling()

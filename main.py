@@ -15,7 +15,8 @@ def run_web():
 threading.Thread(target=run_web, daemon=True).start()
 # --------------------------------
 
-BOT_TOKEN = "123456:ABC-DEF1234ghIkl..."
+BOT_TOKEN = "9002811254:AAEWnS7RpEl2cplncfGcc
+bHe8q9QNarjkU"
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Bot Chal Raha Hai Captain! 🔥")

@@ -1,2 +1,3 @@
 requests
 Flask
+python-telegram-bot
